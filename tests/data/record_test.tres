@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RecordEntry" format=3 uid="uid://coyqnax1cnwvm"]
+
+[ext_resource type="Script" uid="uid://cy8l4k4aixjl7" path="res://data/definitions/record_entry.gd" id="1_be0dk"]
+
+[resource]
+script = ExtResource("1_be0dk")
+id = &"A_Nuts"
+label = "Allergia alle nocciole"
+metadata/_custom_type_script = "uid://cy8l4k4aixjl7"

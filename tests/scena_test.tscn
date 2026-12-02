@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://c4im51d8vrmfc"]
+
+[ext_resource type="Script" uid="uid://c1pct4khpf2xk" path="res://tests/data/patient_test.gd" id="1_3ki2i"]
+[ext_resource type="Resource" uid="uid://d3fo0g4hna3l6" path="res://tests/data/patient_test.tres" id="2_ww8si"]
+
+[node name="Node" type="Node" unique_id=2070264811]
+script = ExtResource("1_3ki2i")
+patient = ExtResource("2_ww8si")
+stock = {
+"Fentanyl": 18,
+"Penicillina": 5
+}
+action_ids = Array[StringName]([&"Polmoni"])
+medicine_id = &"Fentanyl"
+dose = 2

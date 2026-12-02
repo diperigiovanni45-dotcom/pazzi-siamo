@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ConsultationAction" format=3 uid="uid://cq0dhw5t50cyr"]
+
+[ext_resource type="Script" uid="uid://dr57dy8mxcg08" path="res://data/definitions/consultation_action.gd" id="1_uaoky"]
+
+[resource]
+script = ExtResource("1_uaoky")
+id = &"Polmoni"
+label = "Controlla il respiro"
+result_text = "Il paziente non ha nulla ai polmoni"
+energy_cost = 1
+metadata/_custom_type_script = "uid://dr57dy8mxcg08"

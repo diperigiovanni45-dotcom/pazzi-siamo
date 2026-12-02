@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="PatientData" format=3 uid="uid://d3fo0g4hna3l6"]
+
+[ext_resource type="Script" uid="uid://dr57dy8mxcg08" path="res://data/definitions/consultation_action.gd" id="1_8uiui"]
+[ext_resource type="Script" uid="uid://m4ln0rnip23n" path="res://data/definitions/outcome_data.gd" id="2_e3vnc"]
+[ext_resource type="Script" uid="uid://cy8l4k4aixjl7" path="res://data/definitions/record_entry.gd" id="3_u3q2h"]
+[ext_resource type="Resource" uid="uid://coyqnax1cnwvm" path="res://tests/data/record_test.tres" id="4_e3vnc"]
+[ext_resource type="Script" uid="uid://bgwstkl6u6gxd" path="res://data/definitions/patient_data.gd" id="4_irwlu"]
+
+[sub_resource type="Resource" id="Resource_u3q2h"]
+script = ExtResource("2_e3vnc")
+metadata/_custom_type_script = "uid://m4ln0rnip23n"
+
+[resource]
+script = ExtResource("4_irwlu")
+id = &"Tony_Gay"
+display_name = "TONY"
+intro_text = "Bella fratix, sono tony, ho un tumore serio"
+competence_weight = 1.4
+record_entries = Array[ExtResource("3_u3q2h")]([ExtResource("4_e3vnc")])
+default_outcome = SubResource("Resource_u3q2h")
+metadata/_custom_type_script = "uid://bgwstkl6u6gxd"
