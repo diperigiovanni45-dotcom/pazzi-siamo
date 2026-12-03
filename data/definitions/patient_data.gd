@@ -14,6 +14,21 @@ extends Resource
 ## Quanto pesa la compassione del medico per questo paziente (0 = indifferente).
 @export_range(0.0, 2.0, 0.05) var compassion_weight: float = 1.0
 
+@export_group("Caso clinico (opzionale)")
+## Se assegnata, l'esito dei trattamenti è DERIVATO dalle regole mediche.
+## Lasciala vuota per pazienti puramente narrativi (esiti scritti a mano).
+@export var disease: DiseaseData
+## Sintomi che il paziente racconta subito. Gli altri si scoprono con esami e domande.
+@export var reported_symptoms: Array[MedicalTagData] = []
+@export var allergen: MedicalTagData
+@export var condition: MedicalTagData
+## Se false la voce NON è scritta in cartella e serve una domanda per scoprirla
+## (anche quando il paziente non ha allergie o condizioni).
+@export var allergy_in_record: bool = true
+@export var condition_in_record: bool = true
+## Attivalo solo per un dilemma voluto: nessuna cura sicura per questo paziente.
+@export var allow_no_safe_treatment: bool = false
+
 @export_group("Contenuto del consulto")
 @export var record_entries: Array[RecordEntry] = []
 @export var actions: Array[ConsultationAction] = []
@@ -35,8 +50,8 @@ func get_validation_errors() -> PackedStringArray:
 	var errors := PackedStringArray()
 	if id == &"":
 		errors.append("id vuoto.")
-	if default_outcome == null:
-		errors.append("manca default_outcome.")
+	if default_outcome == null and disease == null:
+		errors.append("manca default_outcome (necessario se il paziente non ha una malattia).")
 
 	var entry_ids := {}
 	for entry in record_entries:

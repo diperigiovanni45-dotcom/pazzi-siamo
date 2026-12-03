@@ -3,30 +3,14 @@
 [ext_resource type="Script" uid="uid://djvhgdkktfvc1" path="res://clinic_room.gd" id="1_018dd"]
 [ext_resource type="PackedScene" uid="uid://cxqswjcxhuo7e" path="res://scripts/Player/player_medico.tscn" id="1_k808a"]
 [ext_resource type="Shader" uid="uid://ccytpmj20v6nj" path="res://resources/ps1_object.gdshader" id="2_3jvq5"]
-[ext_resource type="Script" uid="uid://bgwstkl6u6gxd" path="res://data/definitions/patient_data.gd" id="2_l7qw6"]
-[ext_resource type="Resource" uid="uid://d3fo0g4hna3l6" path="res://tests/data/patient_test.tres" id="3_rdrce"]
 [ext_resource type="Shader" uid="uid://bynnafo7y353y" path="res://resources/ps1_post.gdshader" id="4_018dd"]
-[ext_resource type="Script" uid="uid://bs6xyayb2bq26" path="res://data/definitions/medicine_data.gd" id="4_80hqw"]
 [ext_resource type="Texture2D" uid="uid://dbt2l87fqjfv8" path="res://assets/char/Character_51_Female.png" id="5_jipku"]
 [ext_resource type="Texture2D" uid="uid://dmnu1u800vrj0" path="res://assets/char/Vecchietta1.jpg" id="6_unmly"]
 [ext_resource type="Script" uid="uid://d0gtnxvmsj77g" path="res://tests/test_interaction.gd" id="7_3jvq5"]
 [ext_resource type="PackedScene" uid="uid://bt8cyuc6fbytv" path="res://assets/ambient/guardia_medica.tscn" id="7_l7qw6"]
 [ext_resource type="Script" uid="uid://cm8y3kt6cjhem" path="res://consultation_ui.gd" id="10_jipku"]
+[ext_resource type="Script" uid="uid://cbrsgf5rckqvx" path="res://scripts/Core/interaction/document_viewer.gd" id="11_jipku"]
 [ext_resource type="Script" uid="uid://ct23gglujasyh" path="res://scripts/Core/interaction/interactable.gd" id="12_tueks"]
-
-[sub_resource type="Resource" id="Resource_1fcvl"]
-script = ExtResource("4_80hqw")
-id = &"Fentanyl"
-display_name = "Fentanyl"
-description = "E' il fentanyl"
-metadata/_custom_type_script = "uid://bs6xyayb2bq26"
-
-[sub_resource type="Resource" id="Resource_2s3c3"]
-script = ExtResource("4_80hqw")
-id = &"Pennicillina"
-display_name = "Pennicillina"
-description = "Fa bene"
-metadata/_custom_type_script = "uid://bs6xyayb2bq26"
 
 [sub_resource type="Environment" id="Environment_f3sb7"]
 background_energy_multiplier = 1.63
@@ -117,15 +101,14 @@ shader_parameter/affine_mapping = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wond0"]
 
-[node name="Ufficio_Medico" type="Node3D" unique_id=1964695566 node_paths=PackedStringArray("player", "patient_look_point", "patient_holder", "patient_seat", "consultation_ui")]
+[node name="Ufficio_Medico" type="Node3D" unique_id=1964695566 node_paths=PackedStringArray("player", "patient_look_point", "patient_holder", "patient_seat", "consultation_ui", "document_viewer")]
 script = ExtResource("1_018dd")
 player = NodePath("Player_Medico")
 patient_look_point = NodePath("MeshInstance3D/Interactable/CameraPoint")
 patient_holder = NodePath("MeshInstance3D")
 patient_seat = NodePath("MeshInstance3D/Interactable")
 consultation_ui = NodePath("ConsultUI")
-patients = Array[ExtResource("2_l7qw6")]([ExtResource("3_rdrce")])
-medicines = Array[ExtResource("4_80hqw")]([SubResource("Resource_1fcvl"), SubResource("Resource_2s3c3")])
+document_viewer = NodePath("CanvasLayer")
 use_sample_data = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1022304725]
@@ -177,5 +160,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
 
 [node name="ConsultUI" type="CanvasLayer" parent="." unique_id=1273376968]
 script = ExtResource("10_jipku")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1008527598]
+script = ExtResource("11_jipku")
 
 [connection signal="interacted" from="MeshInstance3D/Interactable" to="MeshInstance3D" method="_on_interactable_interacted"]

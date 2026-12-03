@@ -32,3 +32,5 @@ enum OpinionGate { ANY, AT_LEAST, BELOW }
 @export var facts_to_learn: Array[StringName] = []
 ## nome flag -> valore. Esempio: { "bonus.water_hint": true }
 @export var flags_to_set: Dictionary = {}
+## Sintomi che questa azione porta alla luce (restano "noti" per il resto del consulto).
+@export var reveals_symptoms: Array[MedicalTagData] = []

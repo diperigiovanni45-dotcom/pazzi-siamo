@@ -25,19 +25,24 @@ signal day_finished
 @export var patient_seat: Interactable
 ## CanvasLayer con lo script consultation_ui.gd.
 @export var consultation_ui: ConsultationUi
+## Opzionale: visualizzatore di documenti, per consultare il prontuario durante il consulto.
+@export var document_viewer: DocumentViewer
 
 @export_group("Giornata")
 @export var patients: Array[PatientData] = []
-@export var medicines: Array[MedicineData] = []
+## Esiti generici e costi standard (vedi TreatmentRulesData).
+@export var treatment_rules: TreatmentRulesData
 @export var day_time_budget: int = 8
 @export var day_energy_budget: int = 6
 @export var pause_between_patients: float = 1.5
 
 @export_group("Sviluppo")
-## TEMPORANEO: ignora `patients`/`medicines` e usa i dati di prova (SampleData),
+## TEMPORANEO: ignora `patients` e usa i dati di prova (SampleData),
 ## aggiungendo anche scorte di prova. Da spegnere quando avremo i .tres veri.
 @export var use_sample_data: bool = false
 
+## Catalogo medico (da data/content/medical_catalog.cfg).
+var catalog: MedicalCatalog
 var _queue: Array[PatientData] = []
 var _current_patient: PatientData
 var _session: ConsultationSession
@@ -48,10 +53,13 @@ var _energy_left: int
 func _ready() -> void:
 	if not _references_are_valid():
 		return
+	catalog = MedicalCatalog.get_default()
 	if use_sample_data:
 		patients = SampleData.make_patients()
-		medicines = SampleData.make_medicines()
+		treatment_rules = SampleData.make_rules()
 		SampleData.add_stock()
+	if treatment_rules == null:
+		push_warning("ClinicRoom: treatment_rules non assegnato: i pazienti con una malattia non avranno esiti generici.")
 
 	_time_left = day_time_budget
 	_energy_left = day_energy_budget
@@ -59,6 +67,8 @@ func _ready() -> void:
 
 	patient_seat.interacted.connect(_on_patient_interacted)
 	consultation_ui.closed.connect(_on_consultation_closed)
+	consultation_ui.set_reference_available(document_viewer != null)
+	consultation_ui.reference_requested.connect(_on_reference_requested)
 
 	patient_holder.hide()
 	patient_seat.enabled = false
@@ -72,15 +82,20 @@ func _call_next_patient() -> void:
 		return
 	_current_patient = _queue.pop_front()
 	patient_holder.show()
-	patient_seat.prompt_text = "Parla con %s" % _current_patient.display_name
+	patient_seat.prompt_text = Loc.text("ui.talk_to") % Loc.text(_current_patient.display_name)
 	patient_seat.enabled = true
 
 
 func _on_patient_interacted(_interactor: Node) -> void:
 	patient_seat.enabled = false
-	_session = ConsultationSession.new(_current_patient, _time_left, _energy_left)
+	_session = ConsultationSession.new(_current_patient, _time_left, _energy_left, treatment_rules)
 	await player.enter_focus(patient_look_point)
-	consultation_ui.open(_session, medicines)
+	consultation_ui.open(_session, catalog.all_medicines())
+
+
+func _on_reference_requested() -> void:
+	if document_viewer != null:
+		document_viewer.open(ProntuarioBuilder.build(catalog))
 
 
 func _on_consultation_closed() -> void:
