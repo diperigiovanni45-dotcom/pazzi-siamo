@@ -1,3 +1,4 @@
+@tool
 class_name DiseaseData
 extends Resource
 ## Una malattia: i suoi sintomi e i due farmaci corretti (specifico e alternativa).

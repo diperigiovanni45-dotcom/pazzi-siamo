@@ -1,3 +1,4 @@
+@tool
 class_name TreatmentEvaluator
 extends RefCounted
 ## Regole mediche del gioco: funzioni statiche, nessuno stato, nessun nodo.

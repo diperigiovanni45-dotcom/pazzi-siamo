@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="PatientData" format=3 uid="uid://dde1ivewc83q1"]
+
+[ext_resource type="Script" uid="uid://c74cuey4xpana" path="res://data/definitions/consultation_action.gd" id="1_e8f5f"]
+[ext_resource type="Script" uid="uid://dg0jhx8rfb353" path="res://data/definitions/outcome_data.gd" id="2_kr5u8"]
+[ext_resource type="Script" uid="uid://boq651yd5vjod" path="res://data/definitions/record_entry.gd" id="3_xirpl"]
+[ext_resource type="Script" uid="uid://ll3e41bc6p2t" path="res://data/definitions/medical_tag_data.gd" id="4_hygsd"]
+[ext_resource type="Script" uid="uid://6v0s4u25loxw" path="res://data/definitions/patient_data.gd" id="5_vivul"]
+
+[sub_resource type="Resource" id="Resource_e8f5f"]
+script = ExtResource("1_e8f5f")
+id = &"esame_polmoni"
+label = "Esame ai polmoni"
+result_text = "Respiro regolare."
+time_cost = 0
+energy_cost = 1
+metadata/graph_pos = Vector2(560, -200)
+
+[sub_resource type="Resource" id="Resource_kr5u8"]
+script = ExtResource("1_e8f5f")
+id = &"domanda_1"
+kind = 1
+label = "Sicura che non ci sono altri sintomi?"
+result_text = "Effettivamente ho vomitato un paio di volte ieri, pensavo fosse la lasagna hihi. "
+reveals_symptom_ids = Array[StringName]([&"vomiting"])
+metadata/graph_pos = Vector2(760, 520)
+
+[sub_resource type="Resource" id="Resource_xirpl"]
+script = ExtResource("2_kr5u8")
+narrative_text = "La cura non è bastata, il paziente peggiora.Sicura che non ci sono altri sinto"
+competence_delta = -1
+metadata/graph_pos = Vector2(1180, 40)
+
+[sub_resource type="Resource" id="Resource_hygsd"]
+script = ExtResource("2_kr5u8")
+medicine_id = &"antifeb"
+narrative_text = "La cura è corretta... evviva"
+metadata/graph_pos = Vector2(1180, 470.00006)
+
+[resource]
+script = ExtResource("5_vivul")
+id = &"concetta_giannone"
+display_name = "Concetta Giannone"
+intro_text = "Ciao, lei dev'essere il medico nuovo.0.. per favore mi aiuti. Ho mal di testa da giorni e ogni tanto vertigini... non ho mai avuto vertigini..."
+allergy_in_record = false
+condition_in_record = false
+disease_id = &"m07"
+condition_id = &"cardiopathy"
+reported_symptom_ids = Array[StringName]([&"headache", &"dizziness"])
+actions = Array[ExtResource("1_e8f5f")]([SubResource("Resource_e8f5f"), SubResource("Resource_kr5u8")])
+outcomes = Array[ExtResource("2_kr5u8")]([SubResource("Resource_xirpl"), SubResource("Resource_hygsd")])
+metadata/graph_pos_day = Vector2(200, -380)
+metadata/graph_pos = Vector2(-220, 60)
+metadata/editor_loose = []

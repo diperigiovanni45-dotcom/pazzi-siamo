@@ -20,6 +20,10 @@ config/icon="res://main/icon.svg"
 GameState="*uid://bjbu6uf21yoxw"
 SceneManager="*uid://cpomwnsnbg4or"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/pazzi_editor/plugin.cfg")
+
 [input]
 
 Left={

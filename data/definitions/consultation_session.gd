@@ -50,7 +50,7 @@ var _revealed_entries: Dictionary = {}  # id voce -> true
 
 
 func _init(p_patient: PatientData, p_time_left: int, p_energy_left: int, p_rules: TreatmentRulesData = null) -> void:
-	patient = p_patient
+	patient = CatalogLinker.resolve(p_patient)
 	rules = p_rules
 	time_left = p_time_left
 	energy_left = p_energy_left

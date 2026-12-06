@@ -1,3 +1,4 @@
+@tool
 class_name PatientData
 extends Resource
 ## Definizione di un paziente. Un file .tres per paziente, con le sotto-risorse
@@ -28,6 +29,14 @@ extends Resource
 @export var condition_in_record: bool = true
 ## Attivalo solo per un dilemma voluto: nessuna cura sicura per questo paziente.
 @export var allow_no_safe_treatment: bool = false
+
+@export_group("Riferimenti al catalogo (per id)")
+## Scritti dall'editor grafico. CatalogLinker li traduce nelle Resource di
+## medical_catalog.cfg quando inizia il consulto.
+@export var disease_id: StringName
+@export var allergen_id: StringName
+@export var condition_id: StringName
+@export var reported_symptom_ids: Array[StringName] = []
 
 @export_group("Contenuto del consulto")
 @export var record_entries: Array[RecordEntry] = []

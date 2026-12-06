@@ -1,3 +1,4 @@
+@tool
 class_name MedicalTagData
 extends Resource
 ## Etichetta medica riutilizzabile: un sintomo, un allergene o una condizione/terapia.

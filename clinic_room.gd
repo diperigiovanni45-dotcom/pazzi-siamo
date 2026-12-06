@@ -29,6 +29,9 @@ signal day_finished
 @export var document_viewer: DocumentViewer
 
 @export_group("Giornata")
+## Giornata creata con l'editor grafico. Se assegnata, sostituisce pazienti, budget,
+## pausa, regole qui sotto (e anche i dati di prova) e consegna le sue scorte.
+@export var day: DayData
 @export var patients: Array[PatientData] = []
 ## Esiti generici e costi standard (vedi TreatmentRulesData).
 @export var treatment_rules: TreatmentRulesData
@@ -54,7 +57,9 @@ func _ready() -> void:
 	if not _references_are_valid():
 		return
 	catalog = MedicalCatalog.get_default()
-	if use_sample_data:
+	if day != null:
+		_apply_day()
+	elif use_sample_data:
 		patients = SampleData.make_patients()
 		treatment_rules = SampleData.make_rules()
 		SampleData.add_stock()
@@ -73,6 +78,16 @@ func _ready() -> void:
 	patient_holder.hide()
 	patient_seat.enabled = false
 	_call_next_patient()
+
+
+func _apply_day() -> void:
+	patients = day.patients
+	treatment_rules = day.treatment_rules
+	day_time_budget = day.time_budget
+	day_energy_budget = day.energy_budget
+	pause_between_patients = day.pause_between_patients
+	for item_id in day.stock:
+		GameState.add_item(StringName(item_id), int(day.stock[item_id]))
 
 
 func _call_next_patient() -> void:

@@ -1,3 +1,4 @@
+@tool
 class_name ConsultationAction
 extends Resource
 ## Un'azione eseguibile durante il consulto: un esame o una domanda.
@@ -34,3 +35,5 @@ enum OpinionGate { ANY, AT_LEAST, BELOW }
 @export var flags_to_set: Dictionary = {}
 ## Sintomi che questa azione porta alla luce (restano "noti" per il resto del consulto).
 @export var reveals_symptoms: Array[MedicalTagData] = []
+## Come sopra, ma per id di catalogo (scritto dall'editor grafico).
+@export var reveals_symptom_ids: Array[StringName] = []

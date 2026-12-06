@@ -1,3 +1,4 @@
+@tool
 class_name RecordEntry
 extends Resource
 ## Una voce della cartella clinica (allergie, terapia precedente, ...).

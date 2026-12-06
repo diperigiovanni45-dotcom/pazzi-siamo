@@ -1,3 +1,4 @@
+@tool
 class_name TreatmentRulesData
 extends Resource
 ## Parametri di bilanciamento delle regole mediche, modificabili dall'Inspector

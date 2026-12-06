@@ -1,3 +1,4 @@
+@tool
 class_name MedicineData
 extends Resource
 ## Definizione di un medicinale. L'id coincide con l'item_id usato nell'inventario di GameState.

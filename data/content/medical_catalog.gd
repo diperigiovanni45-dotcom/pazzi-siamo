@@ -1,3 +1,4 @@
+@tool
 class_name MedicalCatalog
 extends RefCounted
 ## Catalogo medico: sintomi, allergeni, condizioni, farmaci e malattie, caricato da un file

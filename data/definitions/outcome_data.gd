@@ -1,3 +1,4 @@
+@tool
 class_name OutcomeData
 extends Resource
 ## Esito di un trattamento. Si scrivono solo le combinazioni che contano:

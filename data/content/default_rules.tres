@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="TreatmentRulesData" format=3 uid="uid://vd2trylj6hbo"]
+
+[ext_resource type="Script" uid="uid://dg0jhx8rfb353" path="res://data/definitions/outcome_data.gd" id="1_ox4bi"]
+[ext_resource type="Script" uid="uid://c7yygdkqg6uwn" path="res://data/definitions/treatment_rules_data.gd" id="2_pq4xg"]
+
+[sub_resource type="Resource" id="Resource_5yllj"]
+script = ExtResource("1_ox4bi")
+narrative_text = "outcome.adverse"
+patient_status = 2
+competence_delta = -1
+
+[sub_resource type="Resource" id="Resource_dxmld"]
+script = ExtResource("1_ox4bi")
+narrative_text = "outcome.correct"
+patient_status = 0
+competence_delta = 1
+
+[sub_resource type="Resource" id="Resource_5moee"]
+script = ExtResource("1_ox4bi")
+narrative_text = "outcome.no_treatment"
+patient_status = 2
+
+[sub_resource type="Resource" id="Resource_shn46"]
+script = ExtResource("1_ox4bi")
+narrative_text = "outcome.wrong_dose"
+
+[sub_resource type="Resource" id="Resource_8nsh2"]
+script = ExtResource("1_ox4bi")
+narrative_text = "outcome.wrong_drug"
+
+[resource]
+script = ExtResource("2_pq4xg")
+correct = SubResource("Resource_dxmld")
+wrong_dose = SubResource("Resource_shn46")
+wrong_drug = SubResource("Resource_8nsh2")
+adverse = SubResource("Resource_5yllj")
+no_treatment = SubResource("Resource_5moee")
