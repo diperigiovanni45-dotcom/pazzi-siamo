@@ -1,0 +1,319 @@
+--- a/data/definitions/outcome_data.gd
++++ b/data/definitions/outcome_data.gd
+@@ -1,14 +1,29 @@
+ @tool
+ class_name OutcomeData
+ extends Resource
+-## Esito di un trattamento. Si scrivono solo le combinazioni che contano:
+-## tutto il resto ricade su PatientData.default_outcome.
++## Esito di un consulto. Si scrivono solo i casi che contano: per tutto il resto valgono
++## le regole generiche (TreatmentRulesData).
+ ##
+-## Il "nessun trattamento" è medicine_id vuoto (la dose viene ignorata).
++## A cosa si applica (`applies_to`), dal più specifico al più generale:
++##   TREATMENT      un farmaco preciso, con la sua dose
++##   CORRECT, WRONG_DOSE, WRONG_DRUG, ADVERSE
++##                  una categoria di esito calcolata dalle regole mediche (solo pazienti
++##                  con una malattia): permette di scrivere il testo del paziente senza
++##                  elencare ogni farmaco
++##   NO_TREATMENT   il paziente viene congedato senza cura
++## Un esito TREATMENT senza farmaco vale NO_TREATMENT (compatibilità con i file creati
++## prima che esistessero le categorie).
++##
++## PatientData.default_outcome vale solo per i pazienti SENZA malattia.
+ 
+ enum PatientStatus { IMPROVED, STABLE, WORSE, DEAD }
++enum AppliesTo { TREATMENT, CORRECT, WRONG_DOSE, WRONG_DRUG, ADVERSE, NO_TREATMENT }
++
++@export_group("A cosa si applica")
++@export var applies_to: AppliesTo = AppliesTo.TREATMENT
+ 
+ @export_group("Trattamento a cui si riferisce")
++## Contano solo se applies_to è TREATMENT.
+ @export var medicine_id: StringName = &""
+ @export var dose: MedicineData.Dose = MedicineData.Dose.STANDARD
+ 
+@@ -22,3 +37,28 @@
+ @export var compassion_delta: int = 0
+ @export var facts_to_learn: Array[StringName] = []
+ @export var flags_to_set: Dictionary = {}
++
++
++## A cosa si applica davvero questo esito (vedi la nota in cima al file).
++func get_effective_applies_to() -> AppliesTo:
++	if applies_to == AppliesTo.TREATMENT and medicine_id == &"":
++		return AppliesTo.NO_TREATMENT
++	return applies_to
++
++
++## Nome leggibile, usato dall'editor e dai messaggi di controllo.
++static func applies_to_name(value: int) -> String:
++	match value:
++		AppliesTo.TREATMENT:
++			return "Un farmaco preciso"
++		AppliesTo.CORRECT:
++			return "Qualsiasi cura corretta"
++		AppliesTo.WRONG_DOSE:
++			return "Cura corretta, dose sbagliata"
++		AppliesTo.WRONG_DRUG:
++			return "Farmaco non adatto"
++		AppliesTo.ADVERSE:
++			return "Reazione avversa"
++		AppliesTo.NO_TREATMENT:
++			return "Nessuna cura"
++	return "?"
+--- a/data/definitions/consultation_session.gd
++++ b/data/definitions/consultation_session.gd
+@@ -5,11 +5,14 @@
+ ##
+ ## Flusso: get_available_actions() -> perform_action() (0..n volte) -> treat().
+ ##
+-## Esito del trattamento, in ordine di precedenza:
+-##   1. `outcomes` scritti a mano sul paziente (override narrativi);
+-##   2. esito generico derivato dalle regole (TreatmentEvaluator + TreatmentRulesData),
++## Esito del trattamento, in ordine di precedenza (vince il primo che si applica):
++##   1. un esito del paziente per quel farmaco preciso e quella dose;
++##   2. un esito del paziente per la CATEGORIA (corretto, dose sbagliata, farmaco non
++##      adatto, reazione avversa, nessuna cura): solo pazienti con una malattia, più
++##      "nessuna cura" per tutti;
++##   3. l'esito generico delle regole (TreatmentEvaluator + TreatmentRulesData),
+ ##      solo per pazienti con una malattia;
+-##   3. `default_outcome` del paziente.
++##   4. `default_outcome` del paziente (pensato per i pazienti senza malattia).
+ ##
+ ## Per i pazienti con una malattia, cartella ("Allergie", "Condizioni e terapie") e
+ ## relative domande sono GENERATE da PatientData: nessun testo da scrivere a mano.
+@@ -251,28 +254,52 @@
+ 
+ func _resolve_outcome(medicine: MedicineData, dose: MedicineData.Dose) -> OutcomeData:
+ 	var medicine_id: StringName = &"" if medicine == null else medicine.id
++	var has_case := patient.disease != null
++	var category: TreatmentEvaluator.Category = TreatmentEvaluator.Category.NO_TREATMENT
++	if has_case:
++		category = TreatmentEvaluator.evaluate(patient, medicine, dose)
+ 
+-	# 1) Override scritti a mano.
++	# 1) Un farmaco preciso, con la sua dose: la scelta più specifica vince.
+ 	for candidate in patient.outcomes:
+-		if candidate == null or candidate.medicine_id != medicine_id:
++		if candidate == null or candidate.get_effective_applies_to() != OutcomeData.AppliesTo.TREATMENT:
+ 			continue
+-		if medicine_id == &"" or candidate.dose == dose:
++		if candidate.medicine_id == medicine_id and candidate.dose == dose:
+ 			return candidate
+ 
+-	# 2) Esito generico dalle regole (solo se il paziente ha una malattia).
+-	if patient.disease != null and rules != null:
+-		var category := TreatmentEvaluator.evaluate(patient, medicine, dose)
++	# 2) Una categoria. Senza una malattia le categorie non sono calcolabili:
++	#    resta solo "nessuna cura".
++	if has_case or medicine == null:
++		var wanted := _to_applies_to(category)
++		for candidate in patient.outcomes:
++			if candidate != null and candidate.get_effective_applies_to() == wanted:
++				return candidate
++
++	# 3) Esito generico dalle regole (solo se il paziente ha una malattia).
++	if has_case and rules != null:
+ 		var generic := TreatmentEvaluator.outcome_for(rules, category)
+ 		if generic != null:
+ 			return generic
+ 
+-	# 3) Esito predefinito del paziente.
++	# 4) Esito predefinito del paziente.
+ 	if patient.default_outcome != null:
+ 		return patient.default_outcome
+ 	push_error("ConsultationSession: nessun esito disponibile per il paziente '%s'." % patient.id)
+ 	return OutcomeData.new()
+ 
+ 
++static func _to_applies_to(category: TreatmentEvaluator.Category) -> OutcomeData.AppliesTo:
++	match category:
++		TreatmentEvaluator.Category.CORRECT:
++			return OutcomeData.AppliesTo.CORRECT
++		TreatmentEvaluator.Category.WRONG_DOSE:
++			return OutcomeData.AppliesTo.WRONG_DOSE
++		TreatmentEvaluator.Category.WRONG_DRUG:
++			return OutcomeData.AppliesTo.WRONG_DRUG
++		TreatmentEvaluator.Category.ADVERSE:
++			return OutcomeData.AppliesTo.ADVERSE
++	return OutcomeData.AppliesTo.NO_TREATMENT
++
++
+ func _apply_effects(facts: Array[StringName], flags: Dictionary) -> void:
+ 	for fact in facts:
+ 		GameState.learn_fact(GameState.Character.DOCTOR, fact)
+--- a/data/definitions/patient_data.gd
++++ b/data/definitions/patient_data.gd
+@@ -42,7 +42,8 @@
+ @export var record_entries: Array[RecordEntry] = []
+ @export var actions: Array[ConsultationAction] = []
+ @export var outcomes: Array[OutcomeData] = []
+-## Esito usato per qualsiasi trattamento non elencato in `outcomes`.
++## Esito usato per qualsiasi trattamento non elencato in `outcomes`, SOLO per i pazienti
++## senza malattia. Con una malattia viene ignorato: usa un esito per categoria.
+ @export var default_outcome: OutcomeData
+ 
+ 
+@@ -93,8 +94,17 @@
+ 		if outcome == null:
+ 			errors.append("slot vuoto in outcomes.")
+ 			continue
+-		var key := "%s/%d" % [outcome.medicine_id, 0 if outcome.medicine_id == &"" else int(outcome.dose)]
++		var applies_to := outcome.get_effective_applies_to()
++		var key := "categoria %d" % int(applies_to)
++		if applies_to == OutcomeData.AppliesTo.TREATMENT:
++			key = "farmaco %s dose %d" % [outcome.medicine_id, int(outcome.dose)]
+ 		if outcome_keys.has(key):
+-			errors.append("due esiti per lo stesso trattamento: %s." % key)
++			errors.append("due esiti per lo stesso caso (%s)." % OutcomeData.applies_to_name(applies_to))
+ 		outcome_keys[key] = true
++		var is_category := applies_to != OutcomeData.AppliesTo.TREATMENT \
++				and applies_to != OutcomeData.AppliesTo.NO_TREATMENT
++		if is_category and disease == null:
++			errors.append("l'esito '%s' non ha effetto: il paziente non ha una malattia." % OutcomeData.applies_to_name(applies_to))
++	if disease != null and default_outcome != null:
++		errors.append("l'esito predefinito viene ignorato nei pazienti con una malattia: usa un esito per categoria.")
+ 	return errors
+--- a/addons/pazzi_editor/main_screen.gd
++++ b/addons/pazzi_editor/main_screen.gd
+@@ -417,7 +417,7 @@
+ 	_port_row(node, "Azioni ▶", -1, PORT_ACTION)
+ 	_port_row(node, "Voci di cartella ▶", -1, PORT_ENTRY)
+ 	_port_row(node, "Esiti ▶", -1, PORT_OUTCOME)
+-	_port_row(node, "Esito predefinito ▶", -1, PORT_OUTCOME)
++	_port_row(node, "Predefinito (solo senza malattia) ▶", -1, PORT_OUTCOME)
+ 
+ 	var body := _body(node)
+ 	Widgets.row(body, "Id", Widgets.line(String(patient.id), func(v: String) -> void: _set_value(patient, "id", StringName(v))))
+@@ -605,14 +605,32 @@
+ 	return node
+ 
+ 
++## Opzioni [valore, nome] di "Si applica a" (le stesse usate dai messaggi di controllo).
++func _applies_to_options() -> Array:
++	var result: Array = []
++	for value in OutcomeData.AppliesTo.values():
++		result.append([value, OutcomeData.applies_to_name(value)])
++	return result
++
++
+ func _make_outcome_node(outcome: OutcomeData, fallback: Vector2, is_default: bool) -> GraphNode:
+ 	var node := _make_node(outcome, "Esito predefinito" if is_default else "Esito", fallback)
+ 	_port_row(node, "◀ paziente", PORT_OUTCOME)
+ 	var body := _body(node)
++	# "Target" e "Treatment" si mostrano o nascondono: _sync_patient li ritrova per nome.
++	var target := VBoxContainer.new()
++	target.name = "Target"
++	target.visible = not is_default
++	body.add_child(target)
+ 	var treatment := VBoxContainer.new()
+ 	treatment.name = "Treatment"
+-	treatment.visible = not is_default
++	treatment.visible = not is_default and outcome.applies_to == OutcomeData.AppliesTo.TREATMENT
+ 	body.add_child(treatment)
++	Widgets.row(target, "Si applica a", Widgets.choice(_applies_to_options(), outcome.applies_to,
++			func(v: int) -> void:
++				_set_value(outcome, "applies_to", v)
++				treatment.visible = v == OutcomeData.AppliesTo.TREATMENT
++				node.reset_size()))
+ 	Widgets.row(treatment, "Farmaco", Widgets.choice(_options(_catalog.medicines, "medicine", "(nessuna cura)"),
+ 			String(outcome.medicine_id), func(v: String) -> void: _set_value(outcome, "medicine_id", StringName(v))))
+ 	Widgets.row(treatment, "Dose", Widgets.choice([[MedicineData.Dose.LOW, "bassa"], [MedicineData.Dose.STANDARD, "standard"],
+@@ -826,8 +844,11 @@
+ 		if item is OutcomeData:
+ 			var node := _graph.get_node(NodePath(node_name)) as GraphNode
+ 			node.title = "Esito predefinito" if port == OUT_DEFAULT else "Esito"
++			var target := node.find_child("Target", true, false) as Control
+ 			var treatment := node.find_child("Treatment", true, false) as Control
+-			treatment.visible = port != OUT_DEFAULT
++			var is_default := port == OUT_DEFAULT
++			target.visible = not is_default
++			treatment.visible = not is_default and (item as OutcomeData).applies_to == OutcomeData.AppliesTo.TREATMENT
+ 			node.reset_size()
+ 		if port < 0:
+ 			loose.append(item)
+@@ -894,6 +915,9 @@
+ 	if port == OUT_DEFAULT and _patient.default_outcome != null:
+ 		_status.text = "C'è già un esito predefinito."
+ 		return
++	if port == OUT_DEFAULT and (_patient.disease != null or _patient.disease_id != &""):
++		_status.text = "Con una malattia l'esito predefinito è ignorato: usa + Esito e scegli 'Si applica a'."
++		return
+ 	var outcome := OutcomeData.new()
+ 	var node := _make_outcome_node(outcome, _free_position(1180.0, func(r: Resource) -> bool: return r is OutcomeData),
+ 			port == OUT_DEFAULT)
+--- a/addons/pazzi_editor/validator.gd
++++ b/addons/pazzi_editor/validator.gd
+@@ -57,7 +57,7 @@
+ 			continue
+ 		if outcome.narrative_text.is_empty():
+ 			problems.append("un esito non ha testo.")
+-		if outcome.medicine_id == &"":
++		if outcome.get_effective_applies_to() != OutcomeData.AppliesTo.TREATMENT:
+ 			continue
+ 		if not catalog.medicines.has(String(outcome.medicine_id)):
+ 			problems.append("esito con farmaco inesistente '%s'." % outcome.medicine_id)
+--- a/addons/pazzi_editor/LEGGIMI.md
++++ b/addons/pazzi_editor/LEGGIMI.md
+@@ -18,6 +18,13 @@
+ 
+ **Vista paziente**
+ - "+ Esame", "+ Domanda", "+ Voce cartella", "+ Esito", "+ Esito predefinito".
++- **Esito**: il campo "Si applica a" decide quando compare. "Un farmaco preciso" (con la sua
++  dose) vince su tutto; le altre voci sono categorie calcolate dalle regole mediche (qualsiasi
++  cura corretta, cura corretta con dose sbagliata, farmaco non adatto, reazione avversa, nessuna
++  cura). Con una categoria scrivi solo il testo del paziente: stato e reputazione li puoi
++  lasciare come nelle regole generiche o cambiarli. Un solo esito per categoria.
++- **Esito predefinito**: serve solo ai pazienti SENZA malattia (narrativi). Con una malattia
++  viene ignorato, e l'editor non permette di crearlo.
+ - Contano solo i nodi collegati al paziente. L'ordine è quello verticale.
+ - Voce di cartella -> "recupera una voce" di un'azione: quella domanda la scopre.
+ - Pazienti con malattia: togliendo "scritte in cartella" compare il nodo "Voce automatica".
+--- a/clinic_room.gd
++++ b/clinic_room.gd
+@@ -30,7 +30,7 @@
+ 
+ @export_group("Giornata")
+ ## Giornata creata con l'editor grafico. Se assegnata, sostituisce pazienti, budget,
+-## pausa, regole qui sotto (e anche i dati di prova) e consegna le sue scorte.
++## pausa e regole qui sotto, e consegna le sue scorte (una sola volta per giornata).
+ @export var day: DayData
+ @export var patients: Array[PatientData] = []
+ ## Esiti generici e costi standard (vedi TreatmentRulesData).
+@@ -39,11 +39,6 @@
+ @export var day_energy_budget: int = 6
+ @export var pause_between_patients: float = 1.5
+ 
+-@export_group("Sviluppo")
+-## TEMPORANEO: ignora `patients` e usa i dati di prova (SampleData),
+-## aggiungendo anche scorte di prova. Da spegnere quando avremo i .tres veri.
+-@export var use_sample_data: bool = false
+-
+ ## Catalogo medico (da data/content/medical_catalog.cfg).
+ var catalog: MedicalCatalog
+ var _queue: Array[PatientData] = []
+@@ -59,10 +54,6 @@
+ 	catalog = MedicalCatalog.get_default()
+ 	if day != null:
+ 		_apply_day()
+-	elif use_sample_data:
+-		patients = SampleData.make_patients()
+-		treatment_rules = SampleData.make_rules()
+-		SampleData.add_stock()
+ 	if treatment_rules == null:
+ 		push_warning("ClinicRoom: treatment_rules non assegnato: i pazienti con una malattia non avranno esiti generici.")
+ 
+@@ -86,6 +77,12 @@
+ 	day_time_budget = day.time_budget
+ 	day_energy_budget = day.energy_budget
+ 	pause_between_patients = day.pause_between_patients
++	# Le scorte si consegnano UNA volta per giornata: il flag viaggia con il salvataggio,
++	# quindi "Continua" o il ricaricamento della scena non le raddoppiano.
++	var delivered_flag := StringName("world.day.%s.stock_delivered" % day.id)
++	if GameState.has_flag(delivered_flag):
++		return
++	GameState.set_flag(delivered_flag, true)
+ 	for item_id in day.stock:
+ 		GameState.add_item(StringName(item_id), int(day.stock[item_id]))
+ 

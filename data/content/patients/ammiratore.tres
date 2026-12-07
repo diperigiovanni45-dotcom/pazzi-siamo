@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="PatientData" format=3 uid="uid://bcbhodmalp6wn"]
+
+[ext_resource type="Script" uid="uid://c74cuey4xpana" path="res://data/definitions/consultation_action.gd" id="1_00plm"]
+[ext_resource type="Script" uid="uid://dg0jhx8rfb353" path="res://data/definitions/outcome_data.gd" id="2_1oeca"]
+[ext_resource type="Script" uid="uid://boq651yd5vjod" path="res://data/definitions/record_entry.gd" id="3_yhh4w"]
+[ext_resource type="Script" uid="uid://ll3e41bc6p2t" path="res://data/definitions/medical_tag_data.gd" id="4_jbue0"]
+[ext_resource type="Script" uid="uid://6v0s4u25loxw" path="res://data/definitions/patient_data.gd" id="5_dxasj"]
+
+[sub_resource type="Resource" id="Resource_00plm"]
+script = ExtResource("2_1oeca")
+narrative_text = "Il paziente se ne va. Racconta a tutti in città quanto tu sia bravo e gentile. "
+competence_delta = 5
+compassion_delta = 5
+metadata/graph_pos = Vector2(420, 40)
+
+[resource]
+script = ExtResource("5_dxasj")
+id = &"ammiratore"
+display_name = "ammiratore"
+intro_text = "Amo i medici, sono dei grandi... poi tu non ti fai pagare... almeno non da me, quindi sei il più forte. Spero tu abbia una bella vita piena di gioia. Ciao ciao"
+default_outcome = SubResource("Resource_00plm")
+metadata/graph_pos_day = Vector2(520, -280)
+metadata/graph_pos = Vector2(20, 40)
+metadata/editor_loose = []

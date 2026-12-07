@@ -6,26 +6,13 @@
 [ext_resource type="Resource" uid="uid://dkygrly47d0nc" path="res://data/content/days/prima.tres" id="2_l7qw6"]
 [ext_resource type="Script" uid="uid://6v0s4u25loxw" path="res://data/definitions/patient_data.gd" id="3_l7qw6"]
 [ext_resource type="Shader" uid="uid://bynnafo7y353y" path="res://resources/ps1_post.gdshader" id="4_018dd"]
-[ext_resource type="Script" uid="uid://dg0jhx8rfb353" path="res://data/definitions/outcome_data.gd" id="4_80hqw"]
 [ext_resource type="Texture2D" uid="uid://dbt2l87fqjfv8" path="res://assets/char/Character_51_Female.png" id="5_jipku"]
-[ext_resource type="Script" uid="uid://c7yygdkqg6uwn" path="res://data/definitions/treatment_rules_data.gd" id="5_tueks"]
 [ext_resource type="Texture2D" uid="uid://dmnu1u800vrj0" path="res://assets/char/Vecchietta1.jpg" id="6_unmly"]
 [ext_resource type="Script" uid="uid://d0gtnxvmsj77g" path="res://tests/test_interaction.gd" id="7_3jvq5"]
 [ext_resource type="PackedScene" uid="uid://bt8cyuc6fbytv" path="res://assets/ambient/guardia_medica.tscn" id="7_l7qw6"]
 [ext_resource type="Script" uid="uid://cm8y3kt6cjhem" path="res://consultation_ui.gd" id="10_jipku"]
 [ext_resource type="Script" uid="uid://cbrsgf5rckqvx" path="res://scripts/Core/interaction/document_viewer.gd" id="11_jipku"]
 [ext_resource type="Script" uid="uid://ct23gglujasyh" path="res://scripts/Core/interaction/interactable.gd" id="12_tueks"]
-
-[sub_resource type="Resource" id="Resource_1fcvl"]
-script = ExtResource("4_80hqw")
-metadata/_custom_type_script = "uid://dg0jhx8rfb353"
-
-[sub_resource type="Resource" id="Resource_2s3c3"]
-script = ExtResource("5_tueks")
-correct = SubResource("Resource_1fcvl")
-record_question_time_cost = 0
-record_question_energy_cost = 1
-metadata/_custom_type_script = "uid://c7yygdkqg6uwn"
 
 [sub_resource type="Environment" id="Environment_f3sb7"]
 background_energy_multiplier = 1.63
@@ -126,8 +113,6 @@ consultation_ui = NodePath("ConsultUI")
 document_viewer = NodePath("CanvasLayer")
 day = ExtResource("2_l7qw6")
 patients = Array[ExtResource("3_l7qw6")]([null])
-treatment_rules = SubResource("Resource_2s3c3")
-use_sample_data = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1022304725]
 environment = SubResource("Environment_f3sb7")

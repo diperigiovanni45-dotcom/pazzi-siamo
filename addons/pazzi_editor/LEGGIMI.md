@@ -18,6 +18,13 @@
 
 **Vista paziente**
 - "+ Esame", "+ Domanda", "+ Voce cartella", "+ Esito", "+ Esito predefinito".
+- **Esito**: il campo "Si applica a" decide quando compare. "Un farmaco preciso" (con la sua
+  dose) vince su tutto; le altre voci sono categorie calcolate dalle regole mediche (qualsiasi
+  cura corretta, cura corretta con dose sbagliata, farmaco non adatto, reazione avversa, nessuna
+  cura). Con una categoria scrivi solo il testo del paziente: stato e reputazione li puoi
+  lasciare come nelle regole generiche o cambiarli. Un solo esito per categoria.
+- **Esito predefinito**: serve solo ai pazienti SENZA malattia (narrativi). Con una malattia
+  viene ignorato, e l'editor non permette di crearlo.
 - Contano solo i nodi collegati al paziente. L'ordine è quello verticale.
 - Voce di cartella -> "recupera una voce" di un'azione: quella domanda la scopre.
 - Pazienti con malattia: togliendo "scritte in cartella" compare il nodo "Voce automatica".

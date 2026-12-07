@@ -13,7 +13,7 @@ label = "Esame ai polmoni"
 result_text = "Respiro regolare."
 time_cost = 0
 energy_cost = 1
-metadata/graph_pos = Vector2(560, -200)
+metadata/graph_pos = Vector2(760, -180)
 
 [sub_resource type="Resource" id="Resource_kr5u8"]
 script = ExtResource("1_e8f5f")
@@ -21,12 +21,30 @@ id = &"domanda_1"
 kind = 1
 label = "Sicura che non ci sono altri sintomi?"
 result_text = "Effettivamente ho vomitato un paio di volte ieri, pensavo fosse la lasagna hihi. "
+time_cost = 0
+energy_cost = 1
 reveals_symptom_ids = Array[StringName]([&"vomiting"])
-metadata/graph_pos = Vector2(760, 520)
+metadata/graph_pos = Vector2(580, 460)
+
+[sub_resource type="Resource" id="Resource_bgnbp"]
+script = ExtResource("1_e8f5f")
+id = &"domanda_2"
+kind = 1
+label = "Come va?"
+result_text = "Tutto bene caro. Questa città cade sempre più a pezzi... E ad arricchirsi sono sempre gli stessi. Questi Faino, ad esempio, non sono tanto bravi quanto dicono di essere, ho sentito che potrebbero aver fatto qualcosa all'acqua del paese. "
+time_cost = 0
+energy_cost = 1
+opinion_gate = 1
+facts_to_learn = Array[StringName]([&"water_bitter"])
+flags_to_set = {
+"bonus.water_hint": true
+}
+metadata/graph_pos = Vector2(200, 1000)
 
 [sub_resource type="Resource" id="Resource_xirpl"]
 script = ExtResource("2_kr5u8")
-narrative_text = "La cura non è bastata, il paziente peggiora.Sicura che non ci sono altri sinto"
+applies_to = 3
+narrative_text = "La cura non è bastata, il paziente peggiora."
 competence_delta = -1
 metadata/graph_pos = Vector2(1180, 40)
 
@@ -34,7 +52,26 @@ metadata/graph_pos = Vector2(1180, 40)
 script = ExtResource("2_kr5u8")
 medicine_id = &"antifeb"
 narrative_text = "La cura è corretta... evviva"
+competence_delta = 1
+compassion_delta = 1
 metadata/graph_pos = Vector2(1180, 470.00006)
+
+[sub_resource type="Resource" id="Resource_vivul"]
+script = ExtResource("2_kr5u8")
+applies_to = 4
+medicine_id = &"cefalgin"
+narrative_text = "La signora Concetta è cardiopatica... la situazione peggiora. "
+patient_status = 2
+competence_delta = -2
+metadata/graph_pos = Vector2(1180, 940)
+
+[sub_resource type="Resource" id="Resource_uk7rp"]
+script = ExtResource("2_kr5u8")
+applies_to = 5
+narrative_text = "La signora Concetta non viene trattata. L'emicrania continua a provocargli dolore."
+competence_delta = -1
+compassion_delta = -1
+metadata/graph_pos = Vector2(1180, 1552)
 
 [resource]
 script = ExtResource("5_vivul")
@@ -46,8 +83,8 @@ condition_in_record = false
 disease_id = &"m07"
 condition_id = &"cardiopathy"
 reported_symptom_ids = Array[StringName]([&"headache", &"dizziness"])
-actions = Array[ExtResource("1_e8f5f")]([SubResource("Resource_e8f5f"), SubResource("Resource_kr5u8")])
-outcomes = Array[ExtResource("2_kr5u8")]([SubResource("Resource_xirpl"), SubResource("Resource_hygsd")])
-metadata/graph_pos_day = Vector2(200, -380)
-metadata/graph_pos = Vector2(-220, 60)
+actions = Array[ExtResource("1_e8f5f")]([SubResource("Resource_e8f5f"), SubResource("Resource_kr5u8"), SubResource("Resource_bgnbp")])
+outcomes = Array[ExtResource("2_kr5u8")]([SubResource("Resource_xirpl"), SubResource("Resource_hygsd"), SubResource("Resource_vivul"), SubResource("Resource_uk7rp")])
+metadata/graph_pos_day = Vector2(940, -280)
+metadata/graph_pos = Vector2(-320, 60)
 metadata/editor_loose = []

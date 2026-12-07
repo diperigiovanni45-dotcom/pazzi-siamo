@@ -417,7 +417,7 @@ func _build_patient_view() -> void:
 	_port_row(node, "Azioni ▶", -1, PORT_ACTION)
 	_port_row(node, "Voci di cartella ▶", -1, PORT_ENTRY)
 	_port_row(node, "Esiti ▶", -1, PORT_OUTCOME)
-	_port_row(node, "Esito predefinito ▶", -1, PORT_OUTCOME)
+	_port_row(node, "Predefinito (solo senza malattia) ▶", -1, PORT_OUTCOME)
 
 	var body := _body(node)
 	Widgets.row(body, "Id", Widgets.line(String(patient.id), func(v: String) -> void: _set_value(patient, "id", StringName(v))))
@@ -605,14 +605,32 @@ func _make_action_node(action: ConsultationAction, fallback: Vector2) -> GraphNo
 	return node
 
 
+## Opzioni [valore, nome] di "Si applica a" (le stesse usate dai messaggi di controllo).
+func _applies_to_options() -> Array:
+	var result: Array = []
+	for value in OutcomeData.AppliesTo.values():
+		result.append([value, OutcomeData.applies_to_name(value)])
+	return result
+
+
 func _make_outcome_node(outcome: OutcomeData, fallback: Vector2, is_default: bool) -> GraphNode:
 	var node := _make_node(outcome, "Esito predefinito" if is_default else "Esito", fallback)
 	_port_row(node, "◀ paziente", PORT_OUTCOME)
 	var body := _body(node)
+	# "Target" e "Treatment" si mostrano o nascondono: _sync_patient li ritrova per nome.
+	var target := VBoxContainer.new()
+	target.name = "Target"
+	target.visible = not is_default
+	body.add_child(target)
 	var treatment := VBoxContainer.new()
 	treatment.name = "Treatment"
-	treatment.visible = not is_default
+	treatment.visible = not is_default and outcome.applies_to == OutcomeData.AppliesTo.TREATMENT
 	body.add_child(treatment)
+	Widgets.row(target, "Si applica a", Widgets.choice(_applies_to_options(), outcome.applies_to,
+			func(v: int) -> void:
+				_set_value(outcome, "applies_to", v)
+				treatment.visible = v == OutcomeData.AppliesTo.TREATMENT
+				node.reset_size()))
 	Widgets.row(treatment, "Farmaco", Widgets.choice(_options(_catalog.medicines, "medicine", "(nessuna cura)"),
 			String(outcome.medicine_id), func(v: String) -> void: _set_value(outcome, "medicine_id", StringName(v))))
 	Widgets.row(treatment, "Dose", Widgets.choice([[MedicineData.Dose.LOW, "bassa"], [MedicineData.Dose.STANDARD, "standard"],
@@ -826,8 +844,11 @@ func _sync_patient() -> void:
 		if item is OutcomeData:
 			var node := _graph.get_node(NodePath(node_name)) as GraphNode
 			node.title = "Esito predefinito" if port == OUT_DEFAULT else "Esito"
+			var target := node.find_child("Target", true, false) as Control
 			var treatment := node.find_child("Treatment", true, false) as Control
-			treatment.visible = port != OUT_DEFAULT
+			var is_default := port == OUT_DEFAULT
+			target.visible = not is_default
+			treatment.visible = not is_default and (item as OutcomeData).applies_to == OutcomeData.AppliesTo.TREATMENT
 			node.reset_size()
 		if port < 0:
 			loose.append(item)
@@ -893,6 +914,9 @@ func _add_outcome(port: int) -> void:
 		return
 	if port == OUT_DEFAULT and _patient.default_outcome != null:
 		_status.text = "C'è già un esito predefinito."
+		return
+	if port == OUT_DEFAULT and (_patient.disease != null or _patient.disease_id != &""):
+		_status.text = "Con una malattia l'esito predefinito è ignorato: usa + Esito e scegli 'Si applica a'."
 		return
 	var outcome := OutcomeData.new()
 	var node := _make_outcome_node(outcome, _free_position(1180.0, func(r: Resource) -> bool: return r is OutcomeData),

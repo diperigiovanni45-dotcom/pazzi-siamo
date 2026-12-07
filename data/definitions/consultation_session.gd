@@ -5,11 +5,14 @@ extends RefCounted
 ##
 ## Flusso: get_available_actions() -> perform_action() (0..n volte) -> treat().
 ##
-## Esito del trattamento, in ordine di precedenza:
-##   1. `outcomes` scritti a mano sul paziente (override narrativi);
-##   2. esito generico derivato dalle regole (TreatmentEvaluator + TreatmentRulesData),
+## Esito del trattamento, in ordine di precedenza (vince il primo che si applica):
+##   1. un esito del paziente per quel farmaco preciso e quella dose;
+##   2. un esito del paziente per la CATEGORIA (corretto, dose sbagliata, farmaco non
+##      adatto, reazione avversa, nessuna cura): solo pazienti con una malattia, più
+##      "nessuna cura" per tutti;
+##   3. l'esito generico delle regole (TreatmentEvaluator + TreatmentRulesData),
 ##      solo per pazienti con una malattia;
-##   3. `default_outcome` del paziente.
+##   4. `default_outcome` del paziente (pensato per i pazienti senza malattia).
 ##
 ## Per i pazienti con una malattia, cartella ("Allergie", "Condizioni e terapie") e
 ## relative domande sono GENERATE da PatientData: nessun testo da scrivere a mano.
@@ -251,26 +254,50 @@ func _is_available(action: ConsultationAction) -> bool:
 
 func _resolve_outcome(medicine: MedicineData, dose: MedicineData.Dose) -> OutcomeData:
 	var medicine_id: StringName = &"" if medicine == null else medicine.id
+	var has_case := patient.disease != null
+	var category: TreatmentEvaluator.Category = TreatmentEvaluator.Category.NO_TREATMENT
+	if has_case:
+		category = TreatmentEvaluator.evaluate(patient, medicine, dose)
 
-	# 1) Override scritti a mano.
+	# 1) Un farmaco preciso, con la sua dose: la scelta più specifica vince.
 	for candidate in patient.outcomes:
-		if candidate == null or candidate.medicine_id != medicine_id:
+		if candidate == null or candidate.get_effective_applies_to() != OutcomeData.AppliesTo.TREATMENT:
 			continue
-		if medicine_id == &"" or candidate.dose == dose:
+		if candidate.medicine_id == medicine_id and candidate.dose == dose:
 			return candidate
 
-	# 2) Esito generico dalle regole (solo se il paziente ha una malattia).
-	if patient.disease != null and rules != null:
-		var category := TreatmentEvaluator.evaluate(patient, medicine, dose)
+	# 2) Una categoria. Senza una malattia le categorie non sono calcolabili:
+	#    resta solo "nessuna cura".
+	if has_case or medicine == null:
+		var wanted := _to_applies_to(category)
+		for candidate in patient.outcomes:
+			if candidate != null and candidate.get_effective_applies_to() == wanted:
+				return candidate
+
+	# 3) Esito generico dalle regole (solo se il paziente ha una malattia).
+	if has_case and rules != null:
 		var generic := TreatmentEvaluator.outcome_for(rules, category)
 		if generic != null:
 			return generic
 
-	# 3) Esito predefinito del paziente.
+	# 4) Esito predefinito del paziente.
 	if patient.default_outcome != null:
 		return patient.default_outcome
 	push_error("ConsultationSession: nessun esito disponibile per il paziente '%s'." % patient.id)
 	return OutcomeData.new()
+
+
+static func _to_applies_to(category: TreatmentEvaluator.Category) -> OutcomeData.AppliesTo:
+	match category:
+		TreatmentEvaluator.Category.CORRECT:
+			return OutcomeData.AppliesTo.CORRECT
+		TreatmentEvaluator.Category.WRONG_DOSE:
+			return OutcomeData.AppliesTo.WRONG_DOSE
+		TreatmentEvaluator.Category.WRONG_DRUG:
+			return OutcomeData.AppliesTo.WRONG_DRUG
+		TreatmentEvaluator.Category.ADVERSE:
+			return OutcomeData.AppliesTo.ADVERSE
+	return OutcomeData.AppliesTo.NO_TREATMENT
 
 
 func _apply_effects(facts: Array[StringName], flags: Dictionary) -> void:

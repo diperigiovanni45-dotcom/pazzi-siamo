@@ -2,19 +2,21 @@
 
 [ext_resource type="Script" uid="uid://6v0s4u25loxw" path="res://data/definitions/patient_data.gd" id="1_vkb2f"]
 [ext_resource type="Resource" uid="uid://dde1ivewc83q1" path="res://data/content/patients/concetta_giannone.tres" id="2_3qyos"]
+[ext_resource type="Resource" uid="uid://c1wgh4ok3axl0" path="res://data/content/patients/stronzo.tres" id="2_dwihf"]
 [ext_resource type="Script" uid="uid://bnpouhwk5xylf" path="res://data/definitions/day_data.gd" id="2_q54k6"]
 [ext_resource type="Resource" uid="uid://vd2trylj6hbo" path="res://data/content/default_rules.tres" id="3_3qyos"]
+[ext_resource type="Resource" uid="uid://bcbhodmalp6wn" path="res://data/content/patients/ammiratore.tres" id="3_dwihf"]
 
 [resource]
 script = ExtResource("2_q54k6")
 id = &"prima"
 display_name = "Prima"
-patients = Array[ExtResource("1_vkb2f")]([ExtResource("2_3qyos")])
+patients = Array[ExtResource("1_vkb2f")]([ExtResource("2_dwihf"), ExtResource("3_dwihf"), ExtResource("2_3qyos")])
 stock = {
 "allergo": 8,
 "antifeb": 8,
 "bacterin": 8,
-"bronchial": 8,
+"bronchial": 6,
 "cefalgin": 8,
 "ceforal": 8,
 "dermalin": 8,
@@ -28,3 +30,4 @@ stock = {
 }
 treatment_rules = ExtResource("3_3qyos")
 metadata/graph_pos = Vector2(-340, -480)
+metadata/editor_loose = []

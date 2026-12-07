@@ -42,7 +42,8 @@ extends Resource
 @export var record_entries: Array[RecordEntry] = []
 @export var actions: Array[ConsultationAction] = []
 @export var outcomes: Array[OutcomeData] = []
-## Esito usato per qualsiasi trattamento non elencato in `outcomes`.
+## Esito usato per qualsiasi trattamento non elencato in `outcomes`, SOLO per i pazienti
+## senza malattia. Con una malattia viene ignorato: usa un esito per categoria.
 @export var default_outcome: OutcomeData
 
 
@@ -93,8 +94,17 @@ func get_validation_errors() -> PackedStringArray:
 		if outcome == null:
 			errors.append("slot vuoto in outcomes.")
 			continue
-		var key := "%s/%d" % [outcome.medicine_id, 0 if outcome.medicine_id == &"" else int(outcome.dose)]
+		var applies_to := outcome.get_effective_applies_to()
+		var key := "categoria %d" % int(applies_to)
+		if applies_to == OutcomeData.AppliesTo.TREATMENT:
+			key = "farmaco %s dose %d" % [outcome.medicine_id, int(outcome.dose)]
 		if outcome_keys.has(key):
-			errors.append("due esiti per lo stesso trattamento: %s." % key)
+			errors.append("due esiti per lo stesso caso (%s)." % OutcomeData.applies_to_name(applies_to))
 		outcome_keys[key] = true
+		var is_category := applies_to != OutcomeData.AppliesTo.TREATMENT \
+				and applies_to != OutcomeData.AppliesTo.NO_TREATMENT
+		if is_category and disease == null:
+			errors.append("l'esito '%s' non ha effetto: il paziente non ha una malattia." % OutcomeData.applies_to_name(applies_to))
+	if disease != null and default_outcome != null:
+		errors.append("l'esito predefinito viene ignorato nei pazienti con una malattia: usa un esito per categoria.")
 	return errors

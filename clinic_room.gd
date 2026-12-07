@@ -30,7 +30,7 @@ signal day_finished
 
 @export_group("Giornata")
 ## Giornata creata con l'editor grafico. Se assegnata, sostituisce pazienti, budget,
-## pausa, regole qui sotto (e anche i dati di prova) e consegna le sue scorte.
+## pausa e regole qui sotto, e consegna le sue scorte (una sola volta per giornata).
 @export var day: DayData
 @export var patients: Array[PatientData] = []
 ## Esiti generici e costi standard (vedi TreatmentRulesData).
@@ -38,11 +38,6 @@ signal day_finished
 @export var day_time_budget: int = 8
 @export var day_energy_budget: int = 6
 @export var pause_between_patients: float = 1.5
-
-@export_group("Sviluppo")
-## TEMPORANEO: ignora `patients` e usa i dati di prova (SampleData),
-## aggiungendo anche scorte di prova. Da spegnere quando avremo i .tres veri.
-@export var use_sample_data: bool = false
 
 ## Catalogo medico (da data/content/medical_catalog.cfg).
 var catalog: MedicalCatalog
@@ -59,10 +54,6 @@ func _ready() -> void:
 	catalog = MedicalCatalog.get_default()
 	if day != null:
 		_apply_day()
-	elif use_sample_data:
-		patients = SampleData.make_patients()
-		treatment_rules = SampleData.make_rules()
-		SampleData.add_stock()
 	if treatment_rules == null:
 		push_warning("ClinicRoom: treatment_rules non assegnato: i pazienti con una malattia non avranno esiti generici.")
 
@@ -86,6 +77,12 @@ func _apply_day() -> void:
 	day_time_budget = day.time_budget
 	day_energy_budget = day.energy_budget
 	pause_between_patients = day.pause_between_patients
+	# Le scorte si consegnano UNA volta per giornata: il flag viaggia con il salvataggio,
+	# quindi "Continua" o il ricaricamento della scena non le raddoppiano.
+	var delivered_flag := StringName("world.day.%s.stock_delivered" % day.id)
+	if GameState.has_flag(delivered_flag):
+		return
+	GameState.set_flag(delivered_flag, true)
 	for item_id in day.stock:
 		GameState.add_item(StringName(item_id), int(day.stock[item_id]))
 
@@ -93,6 +90,7 @@ func _apply_day() -> void:
 func _call_next_patient() -> void:
 	if _queue.is_empty():
 		print("ClinicRoom: giornata terminata (tempo=%d, energia=%d)." % [_time_left, _energy_left])
+		_print_reputation("fine giornata")
 		day_finished.emit()
 		return
 	_current_patient = _queue.pop_front()
@@ -135,3 +133,9 @@ func _references_are_valid() -> bool:
 		return true
 	push_error("ClinicRoom: riferimenti non assegnati nell'Inspector: %s." % ", ".join(missing))
 	return false
+	
+func _print_reputation(context: String) -> void:
+	print("[%s] competenza=%d  compassione=%d" % [
+			context,
+			int(GameState.get_flag(&"doctor.competence", 0)),
+			int(GameState.get_flag(&"doctor.compassion", 0))])

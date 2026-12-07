@@ -57,7 +57,7 @@ static func check_patient(source: PatientData, day: DayData, catalog: MedicalCat
 			continue
 		if outcome.narrative_text.is_empty():
 			problems.append("un esito non ha testo.")
-		if outcome.medicine_id == &"":
+		if outcome.get_effective_applies_to() != OutcomeData.AppliesTo.TREATMENT:
 			continue
 		if not catalog.medicines.has(String(outcome.medicine_id)):
 			problems.append("esito con farmaco inesistente '%s'." % outcome.medicine_id)
