@@ -117,6 +117,10 @@ func perform_action(action_id: StringName) -> bool:
 	for symptom in action.reveals_symptoms:
 		_learn_symptom(symptom)
 	_apply_effects(action.facts_to_learn, action.flags_to_set)
+	if action.competence_delta != 0:
+		GameState.add_to_flag(COMPETENCE_FLAG, action.competence_delta)
+	if action.compassion_delta != 0:
+		GameState.add_to_flag(COMPASSION_FLAG, action.compassion_delta)
 	action_performed.emit(action, action.result_text)
 	return true
 

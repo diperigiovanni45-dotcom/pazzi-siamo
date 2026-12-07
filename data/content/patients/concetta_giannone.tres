@@ -24,6 +24,7 @@ result_text = "Effettivamente ho vomitato un paio di volte ieri, pensavo fosse l
 time_cost = 0
 energy_cost = 1
 reveals_symptom_ids = Array[StringName]([&"vomiting"])
+compassion_delta = 1
 metadata/graph_pos = Vector2(580, 460)
 
 [sub_resource type="Resource" id="Resource_bgnbp"]
@@ -39,6 +40,7 @@ facts_to_learn = Array[StringName]([&"water_bitter"])
 flags_to_set = {
 "bonus.water_hint": true
 }
+compassion_delta = 1
 metadata/graph_pos = Vector2(200, 1000)
 
 [sub_resource type="Resource" id="Resource_xirpl"]
@@ -77,7 +79,7 @@ metadata/graph_pos = Vector2(1180, 1552)
 script = ExtResource("5_vivul")
 id = &"concetta_giannone"
 display_name = "Concetta Giannone"
-intro_text = "Ciao, lei dev'essere il medico nuovo.0.. per favore mi aiuti. Ho mal di testa da giorni e ogni tanto vertigini... non ho mai avuto vertigini..."
+intro_text = "Ciao, lei dev'essere il medico nuovo... per favore mi aiuti. Ho mal di testa da giorni e ogni tanto vertigini... non ho mai avuto vertigini..."
 allergy_in_record = false
 condition_in_record = false
 disease_id = &"m07"

@@ -37,3 +37,7 @@ enum OpinionGate { ANY, AT_LEAST, BELOW }
 @export var reveals_symptoms: Array[MedicalTagData] = []
 ## Come sopra, ma per id di catalogo (scritto dall'editor grafico).
 @export var reveals_symptom_ids: Array[StringName] = []
+## Cambia la reputazione del medico quando l'azione viene eseguita (anche negativo).
+## Vale dal paziente successivo, perché il giudizio si calcola a inizio consulto.
+@export var competence_delta: int = 0
+@export var compassion_delta: int = 0

@@ -23,6 +23,7 @@ label = "Che succede? Perché sei arrabbiato?"
 result_text = "MUORI MUORI MUORI MUORI MUORI"
 time_cost = 0
 energy_cost = 2
+compassion_delta = 1
 metadata/graph_pos = Vector2(600, 794)
 
 [sub_resource type="Resource" id="Resource_i8ptk"]

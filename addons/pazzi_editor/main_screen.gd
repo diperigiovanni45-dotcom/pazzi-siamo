@@ -589,7 +589,10 @@ func _make_action_node(action: ConsultationAction, fallback: Vector2) -> GraphNo
 				var none: Array[MedicalTagData] = []
 				action.reveals_symptoms = none
 				_set_value(action, "reveals_symptom_ids", Widgets.to_string_names(ids))))
-
+	Widgets.row(body, "Competenza ±", Widgets.number(action.competence_delta, -99, 99, 1,
+			func(v: float) -> void: _set_value(action, "competence_delta", int(v))))
+	Widgets.row(body, "Compassione ±", Widgets.number(action.compassion_delta, -99, 99, 1,
+			func(v: float) -> void: _set_value(action, "compassion_delta", int(v))))
 	var conditions := Widgets.section(body, "Disponibile solo se", node)
 	Widgets.row(conditions, "Giudizio", Widgets.choice([[ConsultationAction.OpinionGate.ANY, "sempre"],
 			[ConsultationAction.OpinionGate.AT_LEAST, "almeno la soglia"], [ConsultationAction.OpinionGate.BELOW, "sotto la soglia"]],
